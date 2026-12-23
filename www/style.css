@@ -5,7 +5,7 @@ body{margin:0;min-height:100vh;font-family:Rubik,system-ui,sans-serif;color:var(
 main{max-width:620px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px 100px}
 h1{font:700 5rem 'Aref Ruqaa',serif;text-align:center;margin:20px 0 0;color:var(--brand)}
 #auth p,#stats{text-align:center}
-.card,li,dialog{background:var(--card);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);border-radius:20px;padding:16px}
+.card,#list li,dialog{background:var(--card);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);border-radius:20px;padding:16px}
 form{display:grid;gap:10px}
 input,select,textarea,button{font:inherit;color:inherit;border-radius:12px;padding:12px;width:100%;background:transparent;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
 button{cursor:pointer;border:0;width:auto;transition:transform .15s}button:active{transform:scale(.96)}
@@ -16,12 +16,27 @@ header{display:flex;align-items:center}header h2{flex:1}
 #orbit .dot{fill:var(--brand);stroke:none;opacity:1;cursor:pointer;animation:pop .6s backwards}#orbit .late{fill:var(--late)}
 #orbit text{fill:var(--ink);font-size:9px;text-anchor:middle}
 @keyframes pop{from{r:0}}
-ul{list-style:none;padding:0;display:grid;gap:10px}li.late{border-inline-start:5px solid var(--late)}
-li small{display:block;opacity:.75;margin:4px 0;white-space:pre-line}
-li a,li button{display:inline-block;padding:6px 10px;color:var(--brand)}
+#list{list-style:none;padding:0;display:grid;gap:10px}#list li.late{border-inline-start:5px solid var(--late)}
+#list small,#info small{display:block;opacity:.75;margin:4px 0;white-space:pre-line}
+#list a,#list button,#info a,#info button{display:inline-block;padding:6px 10px;color:var(--brand)}
 #add{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline:16px;width:auto;max-width:588px;margin:auto}
 dialog{color:var(--ink);width:min(440px,94vw)}dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
 select option{background:var(--card)}.row{display:flex;gap:8px}.row input{width:auto}
 #toast{position:fixed;top:calc(12px + env(safe-area-inset-top));inset-inline:16px;text-align:center;pointer-events:none}
 #toast:not(:empty){background:var(--ink);color:var(--bg);border-radius:12px;padding:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#view{display:block;margin:8px auto;color:var(--brand)}
+#tree{direction:ltr;overflow:auto;padding:12px 0}
+#tree ul{display:flex;list-style:none;margin:0;padding:20px 0 0;position:relative}
+#tree>ul{width:max-content;margin:auto;padding:0}
+#tree li{display:flex;flex-direction:column;align-items:center;position:relative;padding:20px 5px 0}
+#tree li::before,#tree li::after,#tree ul ul::before{content:"";position:absolute;top:0;height:20px;width:50%;border-top:2px solid var(--brand)}
+#tree li::before{right:50%}#tree li::after{left:50%;border-left:2px solid var(--brand)}
+#tree li:first-child::before,#tree li:last-child::after{border-top:0}
+#tree ul ul::before{left:50%;width:0;border:0;border-left:2px solid var(--brand)}
+#tree>ul>li{padding-top:0}#tree>ul>li::before,#tree>ul>li::after{display:none}
+#tree button{direction:rtl;min-width:92px;background:var(--card);border:2px solid var(--brand);animation:in .35s backwards}
+#tree button.late{border-color:var(--late)}#tree button.dead{border-style:dashed;opacity:.7}
+#tree button.me{background:var(--brand);color:var(--card)}#tree small{display:block}
+@keyframes in{from{opacity:0;transform:scale(.8)}}
+#info h3{margin:0}#info small{display:block;white-space:pre-line;margin:8px 0}

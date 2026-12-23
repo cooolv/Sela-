@@ -71,7 +71,22 @@ const late = r => !r.dead && days(r.last) > 30;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const wa = p => p.replace(/\D/g, '').replace(/^00/, '').replace(/^0(?=1\d{9}$)/, '20');
 
+const parent = id => items[items[id]?.via] ? items[id].via : '';
+// صلته بك: "ابن" تحت "عم" تصبح "ابن عم"
+const label = (id, seen = new Set()) => {
+  if (!items[id] || seen.has(id)) return '';
+  seen.add(id);
+  return `${items[id].rel} ${label(parent(id), seen)}`.trim();
+};
+const under = (id, top) => { for (const seen = new Set(); id && !seen.has(id); id = parent(id)) { if (id === top) return true; seen.add(id); } return false; };
+const kids = p => Object.keys(items).filter(id => parent(id) === p);
+const branch = p => {
+  const k = kids(p);
+  return k.length ? '<ul>' + k.map(id => { const r = items[id]; return `<li><button data-node="${id}" class="${r.dead ? 'dead' : late(r) ? 'late' : ''}">${esc(r.nm)}<small>${esc(label(id))}</small></button>${branch(id)}</li>`; }).join('') + '</ul>' : '';
+};
+
 function render() {
+  $('#tree').innerHTML = `<ul><li><button class="me" data-node="">أنا</button>${branch('')}</li></ul>`;
   const all = Object.entries(items).sort((a, b) => days(b[1].last) - days(a[1].last));
   const q = $('#q').value.trim().toLowerCase();
   const alive = all.filter(([, r]) => !r.dead).slice(0, 24);
@@ -81,8 +96,8 @@ function render() {
     return `<line x2="${x}" y2="${y}"/><circle class="dot ${late(r) ? 'late' : ''}" data-id="${id}" cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y + 18}">${esc(r.nm)}</text>`;
   }).join('') + '<circle class="dot" r="16"/><text y="30">أنت</text>';
   $('#stats').textContent = all.length ? `${all.length} من الأقارب، منهم ${all.filter(([, r]) => late(r)).length} ينتظرون اتصالك` : 'أضف أول قريب لتبدأ دائرة الصلة';
-  $('#list').innerHTML = all.filter(([, r]) => [r.nm, r.rel, r.place].join(' ').toLowerCase().includes(q)).map(([id, r]) => `
-    <li data-id="${id}" class="${late(r) ? 'late' : ''}"><b>${esc(r.nm)}</b> (${esc(r.rel)})
+  $('#list').innerHTML = all.filter(([, r]) => [r.nm, label(id), r.place].join(' ').toLowerCase().includes(q)).map(([id, r]) => `
+    <li data-id="${id}" class="${late(r) ? 'late' : ''}"><b>${esc(r.nm)}</b> (${esc(label(id))})
     <small>${r.dead ? 'لا تنسَ الدعاء له' : r.last ? 'آخر تواصل: ' + esc(r.last) : 'لم تسجل تواصلاً بعد'}
 ${esc([r.place, r.phone, r.email, r.notes].filter(Boolean).join('\n'))}</small>
     ${r.phone && !r.dead ? `<a href="tel:${esc(r.phone)}">اتصال</a><a href="https://wa.me/${wa(r.phone)}" target="_blank">واتساب</a>` : ''}
@@ -90,9 +105,11 @@ ${esc([r.place, r.phone, r.email, r.notes].filter(Boolean).join('\n'))}</small>
 }
 $('#q').oninput = render;
 
-$('#rf').elements.rel.innerHTML = 'أم,أب,أخ,أخت,عم,عمة,أولاد العم,خال,خالة,أولاد الخال,أولاد الخالة,جد,جدة,زوجة,زوج,أقارب الأب,أقارب الأم'.split(',').map(x => `<option>${x}</option>`).join('');
-const open = id => {
+$('#rf').elements.rel.innerHTML = 'أم,أب,ابن,ابنة,أخ,أخت,عم,عمة,أولاد العم,خال,خالة,أولاد الخال,أولاد الخالة,جد,جدة,زوجة,زوج,أقارب الأب,أقارب الأم'.split(',').map(x => `<option>${x}</option>`).join('');
+const open = (id, via = '') => {
   editing = id; const f = $('#rf'); f.reset();
+  f.elements.via.innerHTML = '<option value="">أنا</option>' + Object.keys(items).filter(k => !id || !under(k, id)).map(k => `<option value="${k}">${esc(items[k].nm)} (${esc(label(k))})</option>`).join('');
+  f.elements.via.value = via;
   for (const [k, v] of Object.entries(items[id] || {})) if (f.elements[k]) f.elements[k][k === 'dead' ? 'checked' : 'value'] = v;
   $('#dlg').showModal();
 };
@@ -104,11 +121,44 @@ $('#rf').onsubmit = () => {
   (editing ? D.set(path(editing), data) : D.set(D.push(path()), data)).catch(fail);
 };
 $('#orbit').onclick = e => e.target.dataset.id && open(e.target.dataset.id);
-$('#list').onclick = e => {
-  const act = e.target.dataset.do; if (!act) return;
-  const id = e.target.closest('li').dataset.id, r = items[id];
-  if (act === 'edit') open(id);
-  if (act === 'done') D.update(path(id), { last: today() }).then(() => toast('وصلك الله كما وصلت رحمك.'), fail);
-  if (act === 'copy') navigator.clipboard.writeText(`${r.nm} ${r.phone || ''}`).then(() => toast('تم النسخ.'));
-  if (act === 'del' && confirm('حذف ' + r.nm + '؟')) D.remove(path(id)).catch(fail);
+const remove = id => {
+  if (kids(id).length) return toast('انقل أو احذف من هم من طرفه أولاً.');
+  if (confirm('حذف ' + items[id].nm + '؟')) D.remove(path(id)).catch(fail);
 };
+const act = (name, id) => {
+  const r = items[id];
+  if (name === 'edit') open(id, parent(id));
+  if (name === 'add') open(null, id);
+  if (name === 'done') D.update(path(id), { last: today() }).then(() => toast('وصلك الله كما وصلت رحمك.'), fail);
+  if (name === 'copy') navigator.clipboard.writeText(`${r.nm} ${r.phone || ''}`).then(() => toast('تم النسخ.'));
+  if (name === 'del') remove(id);
+};
+$('#list').onclick = e => {
+  if (e.target.dataset.do) act(e.target.dataset.do, e.target.closest('li').dataset.id);
+};
+
+let shown = '';
+$('#tree').onclick = e => {
+  const node = e.target.closest('[data-node]'); if (!node) return;
+  const id = node.dataset.node, r = items[id];
+  if (!id) return open(null);
+  shown = id;
+  $('#info').innerHTML = `<h3>${esc(r.nm)}</h3><b>${esc(label(id))}</b>
+    <small>${r.dead ? 'لا تنسَ الدعاء له' : r.last ? 'آخر تواصل: ' + esc(r.last) : 'لم تسجل تواصلاً بعد'}
+${esc([r.place, r.phone, r.email, r.notes].filter(Boolean).join('\n'))}</small>
+    ${r.phone && !r.dead ? `<a href="tel:${esc(r.phone)}">اتصال</a><a href="https://wa.me/${wa(r.phone)}" target="_blank">واتساب</a>` : ''}
+    ${r.dead ? '' : '<button data-do="done">تواصلت اليوم</button>'}<button data-do="add">إضافة من طرفه</button><button data-do="edit">تعديل</button><button data-do="del">حذف</button><button data-do="close">إغلاق</button>`;
+  $('#info').showModal();
+};
+$('#info').onclick = e => {
+  const name = e.target.dataset.do; if (!name) return;
+  $('#info').close(); act(name, shown);
+};
+
+let tree = true;
+const view = () => {
+  $('#tree').hidden = !tree; $('#flat').hidden = tree;
+  $('#view').textContent = tree ? 'عرض القائمة' : 'عرض شجرة العائلة';
+};
+$('#view').onclick = () => { tree = !tree; view(); };
+view();

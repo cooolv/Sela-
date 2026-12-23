@@ -14,14 +14,20 @@
 </main>
 <main id="app" hidden>
  <header><h2 id="hello"></h2><button id="theme" aria-label="تغيير المظهر">◐</button><button id="out">خروج</button></header>
+ <button id="view"></button>
+ <div id="tree"></div>
+ <section id="flat" hidden>
  <svg id="orbit" viewBox="-130 -130 260 260" aria-label="دائرة الصلة"></svg>
  <p id="stats"></p>
  <input id="q" type="search" placeholder="ابحث بالاسم أو القرابة أو المكان">
  <ul id="list"></ul>
+ </section>
  <button id="add" class="main">إضافة قريب</button>
 </main>
 <dialog id="dlg"><form id="rf" method="dialog">
- <input name="nm" placeholder="الاسم" required><select name="rel"></select>
+ <input name="nm" placeholder="الاسم" required>
+ <label>من طرف<select name="via"></select></label>
+ <label>صلته بهذا الشخص<select name="rel"></select></label>
  <input name="place" placeholder="المكان"><input name="phone" type="tel" placeholder="رقم الهاتف">
  <input name="email" type="email" placeholder="البريد الإلكتروني">
  <label>آخر تواصل<input name="last" type="date"></label>
@@ -29,5 +35,6 @@
  <textarea name="notes" placeholder="ملاحظات"></textarea>
  <button class="main">حفظ</button><button type="button" id="cancel">إلغاء</button>
 </form></dialog>
+<dialog id="info"></dialog>
 <div id="toast" role="status"></div>
 <script src="config.js"></script><script type="module" src="app.js"></script></body></html>
