@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>صلة</title><link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<main id="auth" hidden>
+ <h1>صلة</h1><p>من أحبّ أن يُبسط له في رزقه فليصل رحمه</p>
+ <form id="af" class="card">
+  <input name="nm" placeholder="اسمك" autocomplete="name" class="reg">
+  <input name="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email" required>
+  <input name="pass" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" minlength="6" required>
+  <button class="main" id="go"></button>
+  <button type="button" id="swap"></button><button type="button" id="forgot">نسيت كلمة المرور؟</button>
+ </form>
+</main>
+<main id="app" hidden>
+ <header><h2 id="hello"></h2><button id="theme" aria-label="تغيير المظهر">◐</button><button id="out">خروج</button></header>
+ <svg id="orbit" viewBox="-130 -130 260 260" aria-label="دائرة الصلة"></svg>
+ <p id="stats"></p>
+ <input id="q" type="search" placeholder="ابحث بالاسم أو القرابة أو المكان">
+ <ul id="list"></ul>
+ <button id="add" class="main">إضافة قريب</button>
+</main>
+<dialog id="dlg"><form id="rf" method="dialog">
+ <input name="nm" placeholder="الاسم" required><select name="rel"></select>
+ <input name="place" placeholder="المكان"><input name="phone" type="tel" placeholder="رقم الهاتف">
+ <input name="email" type="email" placeholder="البريد الإلكتروني">
+ <label>آخر تواصل<input name="last" type="date"></label>
+ <label class="row"><input name="dead" type="checkbox">متوفى</label>
+ <textarea name="notes" placeholder="ملاحظات"></textarea>
+ <button class="main">حفظ</button><button type="button" id="cancel">إلغاء</button>
+</form></dialog>
+<div id="toast" role="status"></div>
+<script src="config.js"></script><script type="module" src="app.js"></script></body></html>
