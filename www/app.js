@@ -14,7 +14,8 @@ const ERR = {
 const fail = e => toast(ERR[e.code] || ERR[e.code?.toUpperCase()] || (/permission.denied/i.test(e.message) ? ERR.PERMISSION_DENIED : 'حدث خطأ: ' + (e.code || e.message)));
 const theme = t => { document.documentElement.dataset.theme = t; localStorage.theme = t; };
 theme(localStorage.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
-$('#theme').onclick = () => theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+$('#theme').onclick = () => { $('#themes').returnValue = ''; $('#themes').showModal(); };
+$('#themes').onclose = () => $('#themes').returnValue && theme($('#themes').returnValue);
 
 if (!window.FIREBASE_CONFIG) { $('#auth').hidden = false; $('#af').textContent = 'إعدادات Firebase غير موجودة. أضف المتغير FIREBASE_CONFIG في GitHub ثم أعد البناء.'; throw new Error('no config'); }
 
