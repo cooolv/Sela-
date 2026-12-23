@@ -251,3 +251,4 @@ const view = () => {
 };
 $('#view').onclick = () => { tree = !tree; view(); if (tree) render(); };
 view();
+$('#add').onclick = () => form(null, 'me');
