@@ -30,18 +30,10 @@ select option{background:var(--card)}.row{display:flex;gap:8px}.row input{width:
 #toast:not(:empty){background:var(--ink);color:var(--bg);border-radius:12px;padding:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #view{display:block;margin:8px auto;color:var(--brand)}
-#tree{direction:ltr;overflow:auto;padding:12px 0}
-#tree ul{display:flex;list-style:none;margin:0;padding:20px 0 0;position:relative}
-#tree>ul{width:max-content;margin:auto;padding:0}
-#tree li{display:flex;flex-direction:column;align-items:center;position:relative;padding:20px 5px 0}
-#tree li::before,#tree li::after,#tree ul ul::before{content:"";position:absolute;top:0;height:20px;width:50%;border-top:2px solid var(--brand)}
-#tree li::before{right:50%}#tree li::after{left:50%;border-left:2px solid var(--brand)}
-#tree li:first-child::before,#tree li:last-child::after{border-top:0}
-#tree ul ul::before{left:50%;width:0;border:0;border-left:2px solid var(--brand)}
-#tree>ul>li{padding-top:0}#tree>ul>li::before,#tree>ul>li::after{display:none}
-#tree button{direction:rtl;min-width:92px;background:var(--card);border:2px solid var(--brand);animation:in .35s backwards}
-#tree button.late{border-color:var(--late)}#tree button.dead{border-style:dashed;opacity:.7}
-#tree button.me{background:var(--brand);color:var(--card)}#tree small{display:block}
-@keyframes in{from{opacity:0;transform:scale(.8)}}
 #info h3{margin:0}#info small{display:block;white-space:pre-line;margin:8px 0}
 #themes button[data-theme]{background:var(--bg);color:var(--ink);border:2px solid var(--brand);width:100%}
+#tree{direction:ltr;overflow:auto;max-height:65vh;border:1px solid color-mix(in srgb,var(--brand) 30%,transparent);border-radius:20px}
+#tree svg{display:block;margin:auto;direction:rtl}#tree path{fill:none;stroke-width:2}#tree rect{fill:var(--card);stroke:var(--brand);stroke-width:2}
+#tree g[data-id]{cursor:pointer}#tree .late rect{stroke:var(--late)}#tree .ph rect,#tree .dead rect{stroke-dasharray:5 4}#tree .me rect{fill:var(--brand)}
+#tree text{fill:var(--ink);font-size:12px;text-anchor:middle}#tree .me text{fill:var(--card)}#tree .sub{font-size:10px;opacity:.8}
+#treebox>button,#loose button{color:var(--brand)}.hint{font-size:.8rem;text-align:center;opacity:.7}

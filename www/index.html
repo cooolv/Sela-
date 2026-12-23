@@ -15,7 +15,7 @@
 <main id="app" hidden>
  <header><h2 id="hello"></h2><button id="theme" aria-label="اختيار الثيم">🎨</button><button id="out">خروج</button></header>
  <button id="view"></button>
- <div id="tree"></div>
+ <div id="treebox"><button id="zin">تكبير</button><button id="zout">تصغير</button><div id="tree"></div><p class="hint">الخط المتقطع طلاق، ولون خطوط الأبناء يميز كل أم وأب</p><div id="loose"></div></div>
  <section id="flat" hidden>
  <svg id="orbit" viewBox="-130 -130 260 260" aria-label="دائرة الصلة"></svg>
  <p id="stats"></p>
@@ -25,14 +25,13 @@
  <button id="add" class="main">إضافة قريب</button>
 </main>
 <dialog id="dlg"><form id="rf" method="dialog">
- <input name="nm" placeholder="الاسم" required>
- <label>من طرف<select name="via"></select></label>
- <label>صلته بهذا الشخص<select name="rel"></select></label>
- <input name="place" placeholder="المكان"><input name="phone" type="tel" placeholder="رقم الهاتف">
- <input name="email" type="email" placeholder="البريد الإلكتروني">
- <label>آخر تواصل<input name="last" type="date"></label>
- <label class="row"><input name="dead" type="checkbox">متوفى</label>
- <textarea name="notes" placeholder="ملاحظات"></textarea>
+ <div id="lk"><label>الصلة<select name="kind"></select></label>
+ <label class="half">نوع الأخوة<select name="half"><option value="">شقيق</option><option value="f">من الأب فقط</option><option value="m">من الأم فقط</option></select></label>
+ <label class="oth">الوالد الآخر<select name="other"></select></label>
+ <label>الشخص<select name="target"></select></label></div>
+ <div id="fields"><input name="nm" placeholder="الاسم"><label>النوع<select name="sex"><option value="m">ذكر</option><option value="f">أنثى</option></select></label>
+ <input name="place" placeholder="المكان"><input name="phone" type="tel" placeholder="رقم الهاتف"><input name="email" type="email" placeholder="البريد الإلكتروني">
+ <label>آخر تواصل<input name="last" type="date"></label><label class="row"><input name="dead" type="checkbox">متوفى</label><textarea name="notes" placeholder="ملاحظات"></textarea></div>
  <button class="main">حفظ</button><button type="button" id="cancel">إلغاء</button>
 </form></dialog>
 <dialog id="info"></dialog>
